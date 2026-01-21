@@ -1,0 +1,48 @@
+:root {
+  --ds-primary: #6366f1;
+  --ds-primary-hover: #4f46e5;
+  --ds-primary-light: #e0e7ff;
+  --ds-secondary: #64748b;
+  --ds-secondary-hover: #475569;
+  --ds-accent: #f59e0b;
+  --ds-success: #10b981;
+  --ds-warning: #f59e0b;
+  --ds-error: #ef4444;
+
+  --ds-surface: #1e1e2e;
+  --ds-surface-elevated: #2a2a3e;
+  --ds-background: #11111b;
+  --ds-text: #cdd6f4;
+  --ds-text-muted: #6c7086;
+  --ds-border: #313244;
+
+  --ds-font-display: "Outfit", sans-serif;
+  --ds-font-body: "Inter", sans-serif;
+  --ds-font-mono: "JetBrains Mono", monospace;
+
+  --ds-radius-sm: 4px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 16px;
+
+  --ds-space-xs: 4px;
+  --ds-space-sm: 8px;
+  --ds-space-md: 16px;
+  --ds-space-lg: 24px;
+  --ds-space-xl: 32px;
+  --ds-space-2xl: 48px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--ds-font-body);
+  background-color: var(--ds-background);
+  color: var(--ds-text);
+  line-height: 1.5;
+}

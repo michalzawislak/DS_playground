@@ -1,0 +1,21 @@
+<ds-field-wrapper
+  [fieldId]="fieldId()"
+  [label]="label()"
+  [hint]="hint()"
+  [state]="fieldState()"
+  [errors]="currentErrors()"
+  [leftIcons]="[searchIcon]"
+  [rightIcons]="rightIcons()"
+  (iconClick)="handleIconClick($event)"
+>
+  <input
+    type="search"
+    [id]="fieldId()"
+    [formControl]="control()"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="!label() ? placeholder() : null"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (keyup.enter)="onSearch()"
+  />
+</ds-field-wrapper>

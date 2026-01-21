@@ -1,0 +1,64 @@
+<div [ngClass]="wrapperClasses()">
+  @if (label()) {
+    <label class="ds-field__label" [for]="fieldId()">
+      {{ label() }}
+      @if (showRequiredMarker()) {
+        <span class="ds-field__required-mark" aria-hidden="true">*</span>
+      }
+    </label>
+  }
+
+  <div class="ds-field__input-container">
+    @if (hasLeftIcons()) {
+      <div class="ds-field__icons ds-field__icons--left">
+        @for (icon of leftIcons(); track icon.type) {
+          <button
+            type="button"
+            class="ds-field__icon-btn"
+            [class.ds-field__icon-btn--clickable]="icon.clickable"
+            [disabled]="!icon.clickable"
+            [attr.tabindex]="icon.clickable ? 0 : -1"
+            (click)="onIconClick(icon, 'left')"
+          >
+            <span class="ds-field__icon">{{ icon.type }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="ds-field__input">
+      <ng-content />
+    </div>
+
+    @if (hasRightIcons()) {
+      <div class="ds-field__icons ds-field__icons--right">
+        @for (icon of rightIcons(); track icon.type) {
+          <button
+            type="button"
+            class="ds-field__icon-btn"
+            [class.ds-field__icon-btn--clickable]="icon.clickable"
+            [disabled]="!icon.clickable"
+            [attr.tabindex]="icon.clickable ? 0 : -1"
+            (click)="onIconClick(icon, 'right')"
+          >
+            <span class="ds-field__icon">{{ icon.type }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (hint() && !showErrors()) {
+    <p class="ds-field__hint" [id]="fieldId() + '-hint'">
+      {{ hint() }}
+    </p>
+  }
+
+  @if (showErrors()) {
+    <div class="ds-field__errors" [id]="fieldId() + '-error'">
+      @for (error of errors(); track error.key) {
+        <ds-error-message [validationError]="error" />
+      }
+    </div>
+  }
+</div>

@@ -44,38 +44,30 @@ export class TableComponent<T extends object> {
 
   protected displayedColumns = computed(() => {
     const cols = this.columns().map(col => col.key as string);
-    if (this.selectable()) {
-      return ['select', ...cols];
+    return this.selectable() ? ['select', ...cols] : cols;
+  });
+
+  protected sortedData = computed(() => {
+    const sort = this.sortState();
+    if (!sort.column || !sort.direction) {
+      return this.data();
     }
-    return cols;
+    return [...this.data()].sort((a, b) => this.compareValues(a, b, sort));
   });
 
   protected processedData = computed(() => {
-    let result = [...this.data()];
-
-    const sort = this.sortState();
-    if (sort.column && sort.direction) {
-      result = this.sortData(result, sort);
-    }
-
+    const data = this.sortedData();
     const paginationConfig = this.pagination();
-    if (paginationConfig) {
-      const start = this.currentPage() * paginationConfig.pageSize;
-      const end = start + paginationConfig.pageSize;
-      result = result.slice(start, end);
+
+    if (!paginationConfig) {
+      return data;
     }
 
-    return result;
+    const start = this.currentPage() * paginationConfig.pageSize;
+    return data.slice(start, start + paginationConfig.pageSize);
   });
 
-  protected totalItems = computed(() => {
-    let result = [...this.data()];
-    const sort = this.sortState();
-    if (sort.column && sort.direction) {
-      result = this.sortData(result, sort);
-    }
-    return result.length;
-  });
+  protected totalItems = computed(() => this.data().length);
 
   protected isAllSelected = computed(() => {
     const numSelected = this.selection.selected.length;
@@ -99,14 +91,11 @@ export class TableComponent<T extends object> {
   protected onSort(column: ColumnDef<T>): void {
     if (!this.sortable() || !column.sortable) return;
 
-    const currentSort = this.sortState();
-    let direction: SortDirection;
-
-    if (currentSort.column !== column.key) {
-      direction = 'asc';
-    } else {
-      direction = currentSort.direction === 'asc' ? 'desc' : currentSort.direction === 'desc' ? null : 'asc';
-    }
+    const current = this.sortState();
+    const direction: SortDirection =
+      current.column !== column.key ? 'asc' :
+      current.direction === 'asc' ? 'desc' :
+      current.direction === 'desc' ? null : 'asc';
 
     const newState: SortState = {
       column: direction ? (column.key as string) : '',
@@ -121,7 +110,7 @@ export class TableComponent<T extends object> {
     if (this.isAllSelected()) {
       this.selection.clear();
     } else {
-      this.processedData().forEach(row => this.selection.select(row));
+      this.selection.select(...this.processedData());
     }
     this.selectionChange.emit(this.selection.selected);
   }
@@ -150,27 +139,17 @@ export class TableComponent<T extends object> {
     return column.align ?? 'left';
   }
 
-  private sortData(data: T[], sort: SortState): T[] {
-    return data.sort((a, b) => {
-      const aValue = a[sort.column as keyof T];
-      const bValue = b[sort.column as keyof T];
+  private compareValues(a: T, b: T, sort: SortState): number {
+    const aVal = a[sort.column as keyof T];
+    const bVal = b[sort.column as keyof T];
 
-      let comparison = 0;
-      if (aValue == null && bValue == null) {
-        comparison = 0;
-      } else if (aValue == null) {
-        comparison = 1;
-      } else if (bValue == null) {
-        comparison = -1;
-      } else if (typeof aValue === 'string' && typeof bValue === 'string') {
-        comparison = aValue.localeCompare(bValue);
-      } else if (typeof aValue === 'number' && typeof bValue === 'number') {
-        comparison = aValue - bValue;
-      } else {
-        comparison = String(aValue).localeCompare(String(bValue));
-      }
+    let result: number;
+    if (aVal == null && bVal == null) result = 0;
+    else if (aVal == null) result = 1;
+    else if (bVal == null) result = -1;
+    else if (typeof aVal === 'number' && typeof bVal === 'number') result = aVal - bVal;
+    else result = String(aVal).localeCompare(String(bVal));
 
-      return sort.direction === 'desc' ? -comparison : comparison;
-    });
+    return sort.direction === 'desc' ? -result : result;
   }
 }

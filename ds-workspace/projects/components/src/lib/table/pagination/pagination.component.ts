@@ -18,73 +18,53 @@ export class PaginationComponent {
 
   protected internalPage = signal(0);
 
-  protected totalPages = computed(() => {
-    return Math.ceil(this.totalItems() / this.pageSize());
-  });
-
-  protected startItem = computed(() => {
-    if (this.totalItems() === 0) return 0;
-    return this.internalPage() * this.pageSize() + 1;
-  });
-
-  protected endItem = computed(() => {
-    const end = (this.internalPage() + 1) * this.pageSize();
-    return Math.min(end, this.totalItems());
-  });
-
+  protected totalPages = computed(() => Math.ceil(this.totalItems() / this.pageSize()));
   protected canGoPrevious = computed(() => this.internalPage() > 0);
   protected canGoNext = computed(() => this.internalPage() < this.totalPages() - 1);
 
+  protected startItem = computed(() =>
+    this.totalItems() === 0 ? 0 : this.internalPage() * this.pageSize() + 1
+  );
+
+  protected endItem = computed(() =>
+    Math.min((this.internalPage() + 1) * this.pageSize(), this.totalItems())
+  );
+
   constructor() {
-    effect(() => {
-      this.internalPage.set(this.currentPage());
-    }, { allowSignalWrites: true });
+    effect(() => this.internalPage.set(this.currentPage()), { allowSignalWrites: true });
   }
 
   protected goToFirst(): void {
-    if (this.canGoPrevious()) {
-      this.internalPage.set(0);
-      this.emitPageChange();
-    }
+    this.goToPage(0);
   }
 
   protected goToPrevious(): void {
-    if (this.canGoPrevious()) {
-      this.internalPage.update(p => p - 1);
-      this.emitPageChange();
-    }
+    this.goToPage(this.internalPage() - 1);
   }
 
   protected goToNext(): void {
-    if (this.canGoNext()) {
-      this.internalPage.update(p => p + 1);
-      this.emitPageChange();
-    }
+    this.goToPage(this.internalPage() + 1);
   }
 
   protected goToLast(): void {
-    if (this.canGoNext()) {
-      this.internalPage.set(this.totalPages() - 1);
-      this.emitPageChange();
-    }
+    this.goToPage(this.totalPages() - 1);
   }
 
   protected onPageSizeChange(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    const newPageSize = parseInt(select.value, 10);
+    const newPageSize = parseInt((event.target as HTMLSelectElement).value, 10);
     this.internalPage.set(0);
-    this.pageChange.emit({
-      pageIndex: 0,
-      pageSize: newPageSize,
-      totalItems: this.totalItems()
-    });
+    this.pageChange.emit({ pageIndex: 0, pageSize: newPageSize, totalItems: this.totalItems() });
   }
 
-  private emitPageChange(): void {
-    this.pageChange.emit({
-      pageIndex: this.internalPage(),
-      pageSize: this.pageSize(),
-      totalItems: this.totalItems()
-    });
+  private goToPage(page: number): void {
+    const validPage = Math.max(0, Math.min(page, this.totalPages() - 1));
+    if (validPage !== this.internalPage()) {
+      this.internalPage.set(validPage);
+      this.pageChange.emit({
+        pageIndex: validPage,
+        pageSize: this.pageSize(),
+        totalItems: this.totalItems()
+      });
+    }
   }
 }

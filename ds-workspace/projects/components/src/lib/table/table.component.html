@@ -1,0 +1,90 @@
+<div class="ds-table-container">
+  <div class="ds-table-wrapper">
+    <table cdk-table [dataSource]="processedData()" [trackBy]="trackBy()">
+      @if (selectable()) {
+        <ng-container cdkColumnDef="select">
+          <th cdk-header-cell *cdkHeaderCellDef class="ds-table-cell ds-table-cell--checkbox">
+            <input
+              type="checkbox"
+              [checked]="isAllSelected()"
+              [indeterminate]="isIndeterminate()"
+              (change)="toggleAllRows()"
+              aria-label="Zaznacz wszystkie wiersze"
+            />
+          </th>
+          <td cdk-cell *cdkCellDef="let row" class="ds-table-cell ds-table-cell--checkbox">
+            <input
+              type="checkbox"
+              [checked]="isSelected(row)"
+              (change)="toggleRow(row)"
+              aria-label="Zaznacz wiersz"
+            />
+          </td>
+        </ng-container>
+      }
+
+      @for (column of columns(); track column.key) {
+        <ng-container [cdkColumnDef]="$any(column.key)">
+          <th
+            cdk-header-cell
+            *cdkHeaderCellDef
+            class="ds-table-cell ds-table-header-cell"
+            [class.ds-table-cell--sortable]="sortable() && column.sortable"
+            [class.ds-table-cell--sorted]="sortState().column === column.key"
+            [style.width]="column.width"
+            [style.text-align]="getColumnAlign(column)"
+          >
+            @if (sortable() && column.sortable) {
+              <ds-table-header-cell
+                [label]="column.header"
+                [direction]="sortState().column === column.key ? sortState().direction : null"
+                (sort)="onSort(column)"
+              />
+            } @else {
+              {{ column.header }}
+            }
+          </th>
+          <td
+            cdk-cell
+            *cdkCellDef="let row"
+            class="ds-table-cell"
+            [style.text-align]="getColumnAlign(column)"
+          >
+            @if (column.cellTemplate) {
+              <ng-container
+                [ngTemplateOutlet]="column.cellTemplate"
+                [ngTemplateOutletContext]="{ $implicit: getCellValue(row, column), row: row, column: column }"
+              />
+            } @else {
+              {{ getCellValue(row, column) }}
+            }
+          </td>
+        </ng-container>
+      }
+
+      <tr cdk-header-row *cdkHeaderRowDef="displayedColumns()" class="ds-table-header-row"></tr>
+      <tr cdk-row *cdkRowDef="let row; columns: displayedColumns()" class="ds-table-row"></tr>
+    </table>
+
+    @if (processedData().length === 0) {
+      <div class="ds-table-empty">
+        @if (emptyTemplate()) {
+          <ng-container [ngTemplateOutlet]="emptyTemplate()!" />
+        } @else {
+          <span>{{ emptyMessage() }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (pagination()) {
+    <ds-pagination
+      [totalItems]="totalItems()"
+      [pageSize]="pagination()!.pageSize"
+      [pageSizeOptions]="pagination()!.pageSizeOptions ?? [5, 10, 25, 50]"
+      [showFirstLast]="pagination()!.showFirstLast ?? true"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>

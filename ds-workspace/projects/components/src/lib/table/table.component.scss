@@ -1,0 +1,77 @@
+.ds-table-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-md);
+}
+
+.ds-table-wrapper {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xl);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ds-table-header-row {
+  background: var(--ds-surface-elevated);
+}
+
+.ds-table-row {
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(99, 102, 241, 0.05);
+  }
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--ds-border);
+  }
+}
+
+.ds-table-cell {
+  padding: var(--ds-space-md);
+  font-size: 14px;
+  color: var(--ds-text);
+
+  &--checkbox {
+    width: 48px;
+    text-align: center;
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--ds-primary);
+    }
+  }
+}
+
+.ds-table-header-cell {
+  font-weight: 600;
+  color: var(--ds-text);
+  white-space: nowrap;
+
+  &.ds-table-cell--sortable {
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      color: var(--ds-primary);
+    }
+  }
+
+  &.ds-table-cell--sorted {
+    color: var(--ds-primary);
+  }
+}
+
+.ds-table-empty {
+  padding: var(--ds-space-2xl);
+  text-align: center;
+  color: var(--ds-text-muted);
+  font-size: 14px;
+}

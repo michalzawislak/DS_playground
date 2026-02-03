@@ -187,6 +187,7 @@ interface NavItem {
 export class LayoutComponent {
   navItems = signal<NavItem[]>([
     { label: 'Button', path: '/components/button', icon: '🔘' },
-    { label: 'Field', path: '/components/field', icon: '📝' }
+    { label: 'Field', path: '/components/field', icon: '📝' },
+    { label: 'Table', path: '/components/table', icon: '📊' }
   ]);
 }

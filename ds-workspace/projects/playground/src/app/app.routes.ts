@@ -17,6 +17,10 @@ export const routes: Routes = [
       {
         path: 'components/field',
         loadComponent: () => import('./pages/field-page/field-page.component').then(m => m.FieldPageComponent)
+      },
+      {
+        path: 'components/table',
+        loadComponent: () => import('./pages/table-page/table-page.component').then(m => m.TablePageComponent)
       }
     ]
   }

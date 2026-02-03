@@ -1,0 +1,81 @@
+.ds-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ds-space-md);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  font-size: 14px;
+}
+
+.ds-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-md);
+}
+
+.ds-pagination-label {
+  color: var(--ds-text-muted);
+}
+
+.ds-pagination-select {
+  padding: 6px 10px;
+  background: var(--ds-surface-elevated);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text);
+  font-size: 14px;
+  cursor: pointer;
+
+  &:focus {
+    outline: 2px solid var(--ds-primary);
+    outline-offset: 2px;
+  }
+}
+
+.ds-pagination-range {
+  color: var(--ds-text);
+}
+
+.ds-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+}
+
+.ds-pagination-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--ds-surface-elevated);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--ds-primary);
+    border-color: var(--ds-primary);
+    color: white;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &:focus {
+    outline: 2px solid var(--ds-primary);
+    outline-offset: 2px;
+  }
+}
+
+.ds-pagination-page {
+  padding: 0 var(--ds-space-md);
+  color: var(--ds-text);
+  font-weight: 500;
+}

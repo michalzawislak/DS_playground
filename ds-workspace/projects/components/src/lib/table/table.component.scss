@@ -30,6 +30,19 @@ table {
   &:not(:last-child) {
     border-bottom: 1px solid var(--ds-border);
   }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(99, 102, 241, 0.1);
+
+      .ds-table-chevron {
+        color: var(--ds-primary);
+        transform: translateX(2px);
+      }
+    }
+  }
 }
 
 .ds-table-cell {
@@ -74,4 +87,24 @@ table {
   text-align: center;
   color: var(--ds-text-muted);
   font-size: 14px;
+}
+
+.ds-table-cell--actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ds-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-sm);
+}
+
+.ds-table-chevron {
+  display: flex;
+  align-items: center;
+  color: var(--ds-text-muted);
+  transition: all 0.15s ease;
 }

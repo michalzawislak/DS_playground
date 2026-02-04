@@ -31,21 +31,27 @@ export class TableComponent<T extends object> {
   sortable = input<boolean>(false);
   pagination = input<PaginationConfig | null>(null);
   emptyMessage = input<string>('Brak danych do wyświetlenia');
+  rowClickable = input<boolean>(false);
 
   sortChange = output<SortState>();
   selectionChange = output<T[]>();
   pageChange = output<PageEvent>();
+  rowClick = output<T>();
 
   protected sortState = signal<SortState>({ column: '', direction: null });
   protected currentPage = signal<number>(0);
   protected selection = new SelectionModel<T>(true, []);
 
   emptyTemplate = contentChild<TemplateRef<unknown>>('empty');
+  actionsTemplate = contentChild<TemplateRef<{ $implicit: T }>>('actions');
 
   protected displayedColumns = computed(() => {
     const cols = this.columns().map(col => col.key as string);
-    return this.selectable() ? ['select', ...cols] : cols;
+    const withSelect = this.selectable() ? ['select', ...cols] : cols;
+    return this.hasActionsColumn() ? [...withSelect, 'actions'] : withSelect;
   });
+
+  protected hasActionsColumn = computed(() => this.rowClickable() || !!this.actionsTemplate());
 
   protected sortedData = computed(() => {
     const sort = this.sortState();
@@ -137,6 +143,15 @@ export class TableComponent<T extends object> {
 
   protected getColumnAlign(column: ColumnDef<T>): string {
     return column.align ?? 'left';
+  }
+
+  protected onRowClick(row: T, event: Event): void {
+    if (!this.rowClickable()) return;
+
+    const target = event.target as HTMLElement;
+    if (target.closest('input, button, a, .ds-table-actions')) return;
+
+    this.rowClick.emit(row);
   }
 
   private compareValues(a: T, b: T, sort: SortState): number {

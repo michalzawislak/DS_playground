@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { TableComponent, ColumnDef, SortState, PageEvent, PaginationComponent } from 'components';
+import { TableComponent, ColumnDef, SortState, PageEvent, PaginationComponent, ButtonComponent } from 'components';
 
 interface User {
   id: number;
@@ -13,7 +13,7 @@ interface User {
 @Component({
   selector: 'app-table-page',
   standalone: true,
-  imports: [TableComponent, PaginationComponent],
+  imports: [TableComponent, PaginationComponent, ButtonComponent],
   template: `
     <div class="page">
       <header class="page-header">
@@ -95,6 +95,82 @@ interface User {
               Wszystkich: {{ lastPageEvent()!.totalItems }}
             </div>
           }
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Klikalny wiersz</h2>
+        <p class="section-desc">Cały wiersz jest klikalny, chevron wskazuje możliwość interakcji.</p>
+
+        <div class="preview">
+          <ds-table
+            [data]="basicUsers"
+            [columns]="basicColumns"
+            [rowClickable]="true"
+            (rowClick)="onRowClick($event)"
+          />
+
+          @if (clickedUser()) {
+            <div class="info-box">
+              Kliknięto: <strong>{{ clickedUser()!.name }}</strong> ({{ clickedUser()!.email }})
+            </div>
+          }
+        </div>
+
+        <div class="code">
+          <pre><code>&lt;ds-table
+  [data]="users"
+  [columns]="columns"
+  [rowClickable]="true"
+  (rowClick)="onRowClick($event)"
+/&gt;</code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Przyciski akcji</h2>
+        <p class="section-desc">Własny template dla przycisków akcji w każdym wierszu.</p>
+
+        <div class="preview">
+          <ds-table [data]="basicUsers" [columns]="basicColumns">
+            <ng-template #actions let-row>
+              <ds-button variant="ghost" size="sm" (clicked)="onEdit(row)">Edytuj</ds-button>
+              <ds-button variant="danger" size="sm" (clicked)="onDelete(row)">Usuń</ds-button>
+            </ng-template>
+          </ds-table>
+
+          @if (actionLog().length > 0) {
+            <div class="info-box">
+              Ostatnia akcja: {{ actionLog()[actionLog().length - 1] }}
+            </div>
+          }
+        </div>
+
+        <div class="code">
+          <pre><code>&lt;ds-table [data]="users" [columns]="columns"&gt;
+  &lt;ng-template #actions let-row&gt;
+    &lt;ds-button variant="ghost" size="sm" (clicked)="onEdit(row)"&gt;Edytuj&lt;/ds-button&gt;
+    &lt;ds-button variant="danger" size="sm" (clicked)="onDelete(row)"&gt;Usuń&lt;/ds-button&gt;
+  &lt;/ng-template&gt;
+&lt;/ds-table&gt;</code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Chevron + akcje</h2>
+        <p class="section-desc">Można łączyć klikalny wiersz z przyciskami akcji.</p>
+
+        <div class="preview">
+          <ds-table
+            [data]="basicUsers"
+            [columns]="basicColumns"
+            [rowClickable]="true"
+            (rowClick)="onRowClick($event)"
+          >
+            <ng-template #actions let-row>
+              <ds-button variant="ghost" size="sm" (clicked)="onEdit(row)">Edytuj</ds-button>
+            </ng-template>
+          </ds-table>
         </div>
       </section>
 
@@ -218,6 +294,18 @@ interface User {
                 <td class="type">TrackByFunction&lt;T&gt;</td>
                 <td>index</td>
                 <td>Funkcja trackBy dla ngFor</td>
+              </tr>
+              <tr>
+                <td class="prop">rowClickable</td>
+                <td class="type">boolean</td>
+                <td>false</td>
+                <td>Klikalny wiersz z chevronem</td>
+              </tr>
+              <tr>
+                <td class="prop output">(rowClick)</td>
+                <td class="type">T</td>
+                <td>-</td>
+                <td>Kliknięcie w wiersz</td>
               </tr>
               <tr>
                 <td class="prop output">(sortChange)</td>
@@ -467,6 +555,9 @@ export class TablePageComponent {
   fullSelection = signal<User[]>([]);
   fullPage = signal<PageEvent>({ pageIndex: 0, pageSize: 5, totalItems: 12 });
 
+  clickedUser = signal<User | null>(null);
+  actionLog = signal<string[]>([]);
+
   selectedUserNames(): string {
     return this.selectedUsers().map(u => u.name).join(', ');
   }
@@ -497,5 +588,17 @@ export class TablePageComponent {
 
   onFullPageChange(event: PageEvent): void {
     this.fullPage.set(event);
+  }
+
+  onRowClick(user: User): void {
+    this.clickedUser.set(user);
+  }
+
+  onEdit(user: User): void {
+    this.actionLog.update(log => [...log, `Edycja: ${user.name}`]);
+  }
+
+  onDelete(user: User): void {
+    this.actionLog.update(log => [...log, `Usunięcie: ${user.name}`]);
   }
 }
